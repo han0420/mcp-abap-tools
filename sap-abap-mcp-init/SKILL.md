@@ -16,8 +16,7 @@ description: "Run initialization: ask target dir + mode (adt/rfc), then execute 
 1. 你说：**"请指定目标目录"**
    - 用户输入目录路径
 
-2. 你说：**"使用 ADT 模式还是 RFC 模式？"**
-   - 用户选择，默认 adt
+2. 你说：**"使用 ADT 模式还是 RFC 模式？默认推荐 ADT。"**
 
 3. 根据操作系统执行脚本：
    - **Windows** → `scripts/init-sap-abap-mcp.ps1 <目标目录> -Mode <模式>`
