@@ -58,7 +58,16 @@ function Require-Java17 {
     exit 1
   }
   try {
-    $versionLine = & $javaCmd.Source -version 2>&1 | Select-Object -First 1
+    # Use .NET Process to capture stderr reliably (2>&1 in PowerShell can produce ErrorRecord objects)
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $javaCmd.Source
+    $psi.Arguments = "-version"
+    $psi.RedirectStandardError = $true
+    $psi.UseShellExecute = $false
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $stderr = $p.StandardError.ReadToEnd()
+    $p.WaitForExit()
+    $versionLine = ($stderr -split "`r`n")[0]
     if ($versionLine -match 'version "(\d+)') {
       $major = [int]$Matches[1]
       if ($major -lt 17) {
