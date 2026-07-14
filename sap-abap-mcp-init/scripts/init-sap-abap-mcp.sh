@@ -32,6 +32,28 @@ if [[ "${OS}" == "unknown" ]]; then
   echo "Unsupported OS: $(uname -s). Supported: macOS, Linux, Windows (Git Bash)." >&2
   exit 1
 fi
+
+require_java17() {
+  local java_bin="java"
+  [[ "${OS}" == "windows" ]] && java_bin="java.exe"
+
+  if ! command -v "${java_bin}" >/dev/null 2>&1 && ! command -v java >/dev/null 2>&1; then
+    echo "Error: Java not found. Please install JDK 17 and ensure it's on PATH." >&2
+    exit 1
+  fi
+
+  local version_line
+  version_line="$(java -version 2>&1 | head -n 1 | tr -d '\r')"
+  local major
+  major="$(echo "${version_line}" | sed -n 's/.*version "\([0-9]*\).*/\1/p')"
+
+  if [[ -n "${major}" ]] && [[ "${major}" -lt 17 ]]; then
+    echo "Error: Java 17+ required, but found version ${major}. Please switch to JDK 17." >&2
+    exit 1
+  fi
+}
+
+require_java17
 usage() {
   cat <<'EOF'
 Usage: init-sap-abap-mcp.sh <target-dir> [--mode adt|rfc]

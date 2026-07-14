@@ -48,6 +48,32 @@ if ($OS -eq "unknown") {
   exit 1
 }
 
+# --- Java 17 requirement check ---
+function Require-Java17 {
+  $javaBin = if ($OS -eq "windows") { "java.exe" } else { "java" }
+  $javaCmd = Get-Command $javaBin -ErrorAction SilentlyContinue
+  if (-not $javaCmd) { $javaCmd = Get-Command "java" -ErrorAction SilentlyContinue }
+  if (-not $javaCmd) {
+    Write-Error "Java not found. Please install JDK 17 and ensure it's on PATH."
+    exit 1
+  }
+  try {
+    $versionLine = & $javaCmd.Source -version 2>&1 | Select-Object -First 1
+    if ($versionLine -match 'version "(\d+)') {
+      $major = [int]$Matches[1]
+      if ($major -lt 17) {
+        Write-Error "Java 17+ required, but found version $major. Please switch to JDK 17."
+        exit 1
+      }
+    }
+  } catch {
+    Write-Error "Unable to detect Java version: $_"
+    exit 1
+  }
+}
+
+Require-Java17
+
 # --- Java command resolution ---
 function Resolve-JavaCommand {
   $javaBin = if ($OS -eq "windows") { "java.exe" } else { "java" }
