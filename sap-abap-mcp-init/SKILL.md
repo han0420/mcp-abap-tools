@@ -13,6 +13,13 @@ description: "Interactive SAP MCP init: collect config values from user, run ini
 
 ## 对话流程
 
+### 第 0 步：检查 Java 版本
+
+执行 `java -version` 检查当前 Java 版本。
+
+- 如果版本 < 17，告诉用户：**"需要 JDK 17，当前版本是 X。请安装或切换到 JDK 17 后再试。"** → 终止流程
+- 如果版本 >= 17，继续下一步
+
 ### 第 1 步：目标目录
 
 你说：**"请指定目标目录。"**
@@ -26,11 +33,11 @@ description: "Interactive SAP MCP init: collect config values from user, run ini
 ### 第 3 步：收集连接信息
 
 **如果 ADT 模式：**
-- 问 SAP_BASE_URL，示例：`https://10.249.22.11:44300`
+- 问 SAP_BASE_URL（ADT 通过 HTTP 连接，不需要 SAP_HOST），示例：`https://10.249.22.11:44300`
 - 问 SAP_CLIENT，只允许 100 或 200，默认 200
 
 **如果 RFC 模式：**
-- 问 SAP_HOST，示例：`10.249.22.11`
+- 问 SAP_HOST（RFC 通过 JCo 直连 SAP 服务器），示例：`10.249.22.11`
 - 问 SAP_SYSNR，示例：`00`
 - 问 SAP_CLIENT，只允许 100 或 200，默认 200
 
@@ -47,7 +54,7 @@ description: "Interactive SAP MCP init: collect config values from user, run ini
 用第 3 步收集的值，修改生成的 `.mcp.json`：
 
 - `SAP_CLIENT` → 用户选择的值
-- ADT：`SAP_BASE_URL` → 用户提供的 URL
+- ADT：`SAP_BASE_URL` → 用户提供的 URL（ADT 模式不需要 SAP_HOST）
 - RFC：`SAP_HOST` → 用户提供的主机，`SAP_SYSNR` → 用户提供的系统号
 
 ### 第 6 步：告知用户
