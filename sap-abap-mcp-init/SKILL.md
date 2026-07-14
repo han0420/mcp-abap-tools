@@ -40,7 +40,7 @@ description: Initialize a target directory with sap-abap-mcp base resources, ver
 
 - 版本固定为 `0.0.1`
 - 许可证固定为 `Apache License 2.0`
-- 版权信息必须包含：`吴德涵`、`汪晓峰`、`汪刚`
+- 版权信息必须包含：`吴德涵`、`汪晓丰`、`汪刚`
 - 示例中的密钥和密码只保留占位符
 - 目标目录应该是使用者实际准备用来运行 MCP 的目录
 - 交付产物目录保留为仓库内的 `sap-abap-mcp-init`

@@ -4,13 +4,13 @@
 
 版权信息：
 
-- 汪晓峰
+- 汪晓丰
 - 汪刚
 - 吴德涵
 
-感谢汪晓峰、汪刚提供 Python 版本源码与使用思路；本 Java 版本是在这份知识底座上实现的。
+感谢汪晓丰、汪刚提供 Python 版本源码与使用思路；本 Java 版本是在这份知识底座上实现的。
 
-Copyright (c) 2026 吴德涵, 汪晓峰, 汪刚. All rights reserved.
+Copyright (c) 2026 吴德涵, 汪晓丰, 汪刚. All rights reserved.
 
 License: Apache License 2.0
 
@@ -139,12 +139,12 @@ License: Apache License 2.0
 
 本项目源码与设计思路提供人：
 
-- 汪晓峰
+- 汪晓丰
 - 汪刚
 - 吴德涵
 
 同时感谢他们提供 Python 版本源码与使用思路；当前 Java 版本是在该知识底座上实现的。
 
-版权归属：`Copyright (c) 2026 吴德涵, 汪晓峰, 汪刚. All rights reserved.`
+版权归属：`Copyright (c) 2026 吴德涵, 汪晓丰, 汪刚. All rights reserved.`
 
 许可证：`Apache License 2.0`

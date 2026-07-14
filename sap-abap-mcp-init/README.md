@@ -6,7 +6,7 @@
 - 许可证：`Apache License 2.0`
 - 功能说明书：Markdown + HTML 双版本
 - `mcp.json` 配置示例：ADT / RFC 两种模式
-- 版权信息：吴德涵、汪晓峰、汪刚
+- 版权信息：吴德涵、汪晓丰、汪刚
 - 初始化脚本：可自动生成目标目录的 `.mcp.json` 和 `sap-abap-mcp-lib`，并支持 adt / rfc 模式切换
 - 初始化 skill：引导使用者完成目录准备和配置落地
 - Java 环境检测：确认 17 版运行时、`JAVA_HOME` 和 `javac`

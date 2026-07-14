@@ -1,16 +1,16 @@
 sap-abap-mcp
 Version: 0.0.1
 
-Copyright (c) 2026 吴德涵, 汪晓峰, 汪刚
+Copyright (c) 2026 吴德涵, 汪晓丰, 汪刚
 All rights reserved.
 
 Acknowledgement:
-- 感谢汪晓峰、汪刚提供 Python 版本源码与使用思路
+- 感谢汪晓丰、汪刚提供 Python 版本源码与使用思路
 - Java 版本是在上述 Python 版本知识底座上实现的
 
 Source and design contribution:
 - 吴德涵
-- 汪晓峰
+- 汪晓丰
 - 汪刚
 
 This package includes initialization resources, functional documentation, and HTML documentation for sap-abap-mcp.
