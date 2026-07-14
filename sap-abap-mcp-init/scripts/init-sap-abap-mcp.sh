@@ -243,6 +243,168 @@ write_mode_manifest() {
 EOF
 }
 
+generate_doc_files() {
+  local java_cmd
+  java_cmd="$(resolve_java_command)"
+
+  # --- README.md ---
+  cat > "${TARGET_DIR}/README.md" <<READMEEOF
+# SAP ABAP MCP 工作目录
+
+此目录由 \`sap-abap-mcp-init\` 初始化生成。
+
+## 配置概要
+
+- **模式**：${MODE}
+- **MCP 服务器**：\`sap-abap-mcp\`
+- **运行库**：\`sap-abap-mcp-lib/\`
+- **MCP 配置**：\`.mcp.json\`
+- **Java 运行时**：\`${java_cmd}\`
+
+## 使用前必做
+
+编辑 \`.mcp.json\` 中的 \`env\` 字段，填入真实的 SAP 连接信息：
+
+| 环境变量 | 说明 | 示例 |
+|---|---|---|
+| \`SAP_HOST\` 或 \`SAP_BASE_URL\` | SAP 服务器地址 | \`https://your-sap-host:44300\` |
+| \`SAP_CLIENT\` | 客户端号 | \`100\` |
+| \`SAP_USER\` | SAP 用户名 | \`YOUR_USER\` |
+| \`SAP_PASSWORD\` | SAP 密码 | \`YOUR_PASSWORD\` |
+
+## 验证连接
+
+在 MCP Host（如 Claude Code）中执行以下命令确认连接正常：
+
+$(if [[ "${MODE}" == "adt" ]]; then
+  echo '1. `sap_ping` — 检查 ADT 根路径连通性'
+  echo '2. `sap_get_system_info` — 获取系统信息'
+  echo '3. `sap_get_sap_version` — 读取 SAP 版本信息'
+else
+  echo '1. `sap_system_info` — 查看系统信息、连通性和登录环境'
+  echo '2. `sap_call_rfc` — 调用基础 RFC 函数确认通道可用'
+fi)
+
+## 项目源码
+
+完整项目位于父工作区 \`mcp-abap-tools\`，包含源码、构建脚本和功能说明书。
+READMEEOF
+
+  # --- CLAUDE.md ---
+  cat > "${TARGET_DIR}/CLAUDE.md" <<CLAUDEEOF
+# SAP ABAP MCP 工作空间
+
+此目录已配置 SAP ABAP MCP 工具（模式：**${MODE}**）并通过 \`.mcp.json\` 注册到 Claude Code。
+
+## 可用工具
+
+$(if [[ "${MODE}" == "adt" ]]; then
+  cat <<ADTTOOLS
+### 连接与探测
+- \`sap_ping\` — 检查 ADT 根路径连通性
+- \`sap_get_system_info\` — 获取系统信息
+- \`sap_get_sap_version\` — 读取 SAP 版本信息
+
+### 对象搜索与读取
+- \`sap_search_objects\` — 搜索 ABAP 对象（支持类、程序、接口、函数组等）
+- \`sap_get_source\` — 读取源代码（自动探测对象类型）
+- \`sap_get_class_source\` — 按 class 读取源码
+- \`sap_get_program_source\` — 按 program 读取源码
+- \`sap_get_metadata\` — 读取对象元数据
+- \`sap_get_package_objects\` — 列出 package 中的对象
+- \`sap_get_ddic_object\` — 解析 DDIC 对象
+- \`sap_where_used\` — 查询对象被引用位置
+
+### 同步
+- \`sap_sync_scope\` — 自动探测对象类型并同步源码到本地目录
+- \`sap_sync_function_group\` — 显式同步函数组
+- \`sap_sync_object\` — 按指定对象类型同步源码
+- \`sap_sync_package\` — 同步一个 package 的所有对象
+- \`sap_sync_repository\` — 按 package 前缀匹配批量同步
+- \`sap_sync_status\` — 查看本地同步状态
+- \`sap_sync_recent_changes\` — 查看最近同步变更
+
+### 学习与回滚
+- \`sap_learn_from_object\` — 读取 ABAP 对象并沉淀为本地学习卡片
+- \`sap_learn_status\` — 查看本地学习统计
+- \`sap_learn_recent_discoveries\` — 查看最近学习发现
+- \`sap_skill_learn_insight\` — 手工写入知识卡片并创建快照
+- \`sap_skill_create_snapshot\` — 为学习/同步状态创建快照
+- \`sap_skill_list_snapshots\` — 列出快照
+- \`sap_skill_rollback\` — 按快照回滚本地学习或同步状态
+- \`sap_skill_changelog\` — 查看本地变更记录
+
+### 修改
+- \`sap_resolve_scope\` — 探测名字会被识别成什么对象
+- \`sap_check_source\` — 做轻量级源码检查
+- \`sap_preview_update\` — 预览源码更新并生成确认令牌
+- \`sap_update_and_activate\` — 应用已确认的更新并激活对象
+ADTTOOLS
+else
+  cat <<RFCTOOLS
+### 系统
+- \`sap_system_info\` — 查看系统信息、连通性和登录环境
+- \`sap_switch_system\` — 切换默认系统
+
+### 基础
+- \`sap_call_rfc\` — 调用任意 RFC 函数
+- \`sap_read_table\` — 读取 SAP 表
+
+### 业务查询
+- \`sap_get_cost_center\` — 查询成本中心
+- \`sap_get_profit_center\` — 查询利润中心
+- \`sap_get_employee\` — 查询员工信息
+- \`sap_get_org_units\` — 查询组织单元
+RFCTOOLS
+fi)
+
+## 上手建议
+
+$(if [[ "${MODE}" == "adt" ]]; then
+  echo '### ADT 模式推荐顺序'
+  echo ''
+  echo '1. **连接确认**：先调 \`sap_ping\` 确认 SAP ADT 根路径可达'
+  echo '2. **系统信息**：再调 \`sap_get_system_info\` 确认认证状态'
+  echo '3. **对象搜索**：用 \`sap_search_objects\` 查找目标 ABAP 对象'
+  echo '4. **读取源码**：用 \`sap_get_source\` 或 \`sap_sync_scope\` 获取源码'
+  echo '5. **学习沉淀**：用 \`sap_learn_from_object\` 将理解沉淀为学习卡片'
+else
+  echo '### RFC 模式推荐顺序'
+  echo ''
+  echo '1. **确认连接**：先调 \`sap_system_info\` 确认连的是目标系统'
+  echo '2. **通道验证**：调 \`sap_call_rfc\` 跑一个基础函数确认通道可用'
+  echo '3. **数据查询**：用 \`sap_read_table\` 或业务查询工具读取数据'
+  echo ''
+  echo '> \`sap_ping\` 只在 ADT 模式下可用，RFC 模式请使用 \`sap_system_info\`。'
+fi)
+
+## 注意事项
+
+1. **请先填写凭证**：\`.mcp.json\` 中的 \`SAP_USER\`、\`SAP_PASSWORD\`、\`SAP_CLIENT\` 等环境变量需要填入真实值才能使用。
+2. **默认模式 ${MODE}**：此目录配置为 \`${MODE}\` 模式。如需切换，请重新运行初始化脚本并指定 \`--mode\` 参数。
+3. **Java 依赖**：需要 JDK 17 运行此 MCP 服务。
+CLAUDEEOF
+
+  # --- AGENTS.md ---
+  cat > "${TARGET_DIR}/AGENTS.md" <<AGENTSEOF
+# SAP ABAP MCP Agents
+
+此文件定义了用于此 MCP 工作空间的 AI 代理。
+
+## sap-consultant
+
+通用 SAP ABAP MCP 顾问，可帮助完成以下任务：
+
+- 连接和验证 SAP 系统
+- 搜索和读取 ABAP 对象源码
+- 同步 ABAP 对象到本地目录
+- 学习 ABAP 模式并创建知识卡片
+- 查询 RFC 数据和业务对象
+
+当你需要操作 SAP 系统时，优先使用此代理。
+AGENTSEOF
+}
+
 TARGET_DIR="${1:-}"
 MODE="adt"
 
@@ -291,6 +453,7 @@ populate_runtime_assets
 check_java_environment
 write_mode_manifest
 build_mcp_json
+generate_doc_files
 
 echo "sap-abap-mcp initialized at: ${TARGET_DIR}"
 echo "mode: ${MODE}"
