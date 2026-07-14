@@ -45,8 +45,20 @@ description: "Interactive SAP MCP init: collect config values from user, run ini
 ### 第 4 步：执行初始化脚本
 
 根据操作系统执行：
-- **Windows** → `scripts/init-sap-abap-mcp.ps1 <目标目录> -Mode <模式>`
+- **Windows** → `powershell -ExecutionPolicy Bypass -File scripts/init-sap-abap-mcp.ps1 <目标目录> -Mode <模式>`
 - **macOS/Linux** → `bash scripts/init-sap-abap-mcp.sh <目标目录> --mode <模式>`
+
+**如果脚本报错，AI 必须自动修复，不要直接告诉用户"报错了"：**
+
+| 常见错误 | 自动修复方式 |
+|---|---|
+| PowerShell 执行策略阻止运行 | 改用 `powershell -ExecutionPolicy Bypass -File` 执行 |
+| 编码错误 / here-string 解析失败 | 检查文件是否为 UTF-8 BOM，用 `Set-Content -Encoding UTF8` 重新保存 |
+| Java 未找到或版本不对 | 检查 JAVA_HOME 和 PATH，提示用户安装 JDK 17 |
+| 路径包含空格或特殊字符 | 用双引号包裹路径 |
+| runtime/ 目录缺少 JAR 或 JCO | 检查 runtime/ 下文件是否齐全，缺失则提示用户先执行 build-runtime.sh |
+
+修复后重新执行第 4 步。如果尝试 3 次仍失败，再告知用户具体错误原因。
 
 ### 第 5 步：修改 .mcp.json
 
