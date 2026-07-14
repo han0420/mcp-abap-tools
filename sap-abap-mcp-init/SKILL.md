@@ -1,6 +1,6 @@
 ---
 name: sap-abap-mcp-init
-description: "Run initialization: ask target dir + mode (adt/rfc), then execute the init script."
+description: "Interactive SAP MCP init: collect config values from user, run init script, update .mcp.json, report what's left."
 ---
 
 # sap-abap-mcp 初始化 Skill
@@ -13,18 +13,50 @@ description: "Run initialization: ask target dir + mode (adt/rfc), then execute 
 
 ## 对话流程
 
-1. 你说：**"请指定目标目录"**
-   - 用户输入目录路径
+### 第 1 步：目标目录
 
-2. 你说：**"使用 ADT 模式还是 RFC 模式？默认推荐 ADT。"**
+你说：**"请指定目标目录。"**
+- 用户输入目录路径
 
-3. 根据操作系统执行脚本：
-   - **Windows** → `scripts/init-sap-abap-mcp.ps1 <目标目录> -Mode <模式>`
-   - **macOS/Linux** → `bash scripts/init-sap-abap-mcp.sh <目标目录> --mode <模式>`
+### 第 2 步：模式选择
 
-4. 确认目标目录生成了 `.mcp.json` 和 `sap-abap-mcp-lib/`
+你说：**"使用 ADT 模式还是 RFC 模式？默认推荐 ADT。"**
+- 用户选择 adt 或 rfc
 
-5. 你说：**"初始化完成。请编辑 .mcp.json 中的 SAP_USER、SAP_PASSWORD、SAP_CLIENT 等环境变量，然后执行 sap_ping（ADT）或 sap_system_info（RFC）验证连接。"**
+### 第 3 步：收集连接信息
+
+**如果 ADT 模式：**
+- 问 SAP_BASE_URL，示例：`https://10.249.22.11:44300`
+- 问 SAP_CLIENT，只允许 100 或 200，默认 200
+
+**如果 RFC 模式：**
+- 问 SAP_HOST，示例：`10.249.22.11`
+- 问 SAP_SYSNR，示例：`00`
+- 问 SAP_CLIENT，只允许 100 或 200，默认 200
+
+用户回答后，把值存入变量（如 `$baseUrl`、`$client`、`$host`、`$sysnr`）。
+
+### 第 4 步：执行初始化脚本
+
+根据操作系统执行：
+- **Windows** → `scripts/init-sap-abap-mcp.ps1 <目标目录> -Mode <模式>`
+- **macOS/Linux** → `bash scripts/init-sap-abap-mcp.sh <目标目录> --mode <模式>`
+
+### 第 5 步：修改 .mcp.json
+
+用第 3 步收集的值，修改生成的 `.mcp.json`：
+
+- `SAP_CLIENT` → 用户选择的值
+- ADT：`SAP_BASE_URL` → 用户提供的 URL
+- RFC：`SAP_HOST` → 用户提供的主机，`SAP_SYSNR` → 用户提供的系统号
+
+### 第 6 步：告知用户
+
+你说：**"初始化完成。**
+**配置文件：<目标目录>/.mcp.json**
+**已配置：SAP_CLIENT、SAP_BASE_URL（ADT）/ SAP_HOST（RFC）**
+**还需手动填写：SAP_USER、SAP_PASSWORD**
+**然后执行 sap_ping（ADT）或 sap_system_info（RFC）验证连接。"**
 
 ## 约定
 
