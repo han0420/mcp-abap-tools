@@ -17,7 +17,7 @@ description: "Interactive SAP MCP init: collect config values from user, run ini
 
 执行 `java -version` 检查当前 Java 版本。
 
-- 如果版本 < 17，告诉用户：**"需要 JDK 17，当前版本是 X。请安装或切换到 JDK 17 后再试。"** → 终止流程
+- 如果版本 < 17，告诉用户：**"需要 JDK 17，当前版本是 X。请下载 JDK 17 ZIP 压缩包并解压：https://adoptium.net/zh-CN/temurin/releases?version=17&os=windows&arch=x64&mode=filter 解压后设置 JAVA_HOME 指向解压目录，再把 JAVA_HOME/bin 加到 PATH 中。配置好后告诉我继续。"** → 终止流程
 - 如果版本 >= 17，继续下一步
 
 ### 第 1 步：目标目录
