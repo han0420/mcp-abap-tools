@@ -266,7 +266,9 @@ function Build-McpJson {
         "SAP_CLIENT": "100",
         "SAP_USER": "YOUR_USER",
         "SAP_PASSWORD": "YOUR_PASSWORD",
-        "SAP_VERIFY_SSL": "false"
+        "SAP_VERIFY_SSL": "false",
+        "SAP_EXPORT_DIR": "$(Join-Path $TargetDir 'sap/sap-code-repository/gm')",
+        "SAP_STATE_DIR": "$(Join-Path $TargetDir '.sap-mcp-state')"
       }
     }
   }

@@ -16,8 +16,8 @@
         "SAP_USER": "YOUR_USER",
         "SAP_PASSWORD": "YOUR_PASSWORD",
         "SAP_VERIFY_SSL": "false",
-        "SAP_EXPORT_DIR": "sap/sap-code-repository/gm",
-        "SAP_STATE_DIR": ".sap-mcp-state"
+        "SAP_EXPORT_DIR": "/absolute/path/to/your/target/sap/sap-code-repository/gm",
+        "SAP_STATE_DIR": "/absolute/path/to/your/target/.sap-mcp-state"
       }
     }
   }

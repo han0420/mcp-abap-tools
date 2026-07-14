@@ -168,6 +168,8 @@ build_mcp_json() {
   java_cmd="$(resolve_java_command)"
   local path_sep=":"
   [[ "${OS}" == "windows" ]] && path_sep=";"
+  local export_dir="${TARGET_DIR}/sap/sap-code-repository/gm"
+  local state_dir="${TARGET_DIR}/.sap-mcp-state"
   local base_url_value="https://your-sap-host:44300"
   local auth_mode_value="basic"
   local client_value="100"
@@ -222,7 +224,9 @@ EOF
         "SAP_CLIENT": "${client_value}",
         "SAP_USER": "${user_value}",
         "SAP_PASSWORD": "${password_value}",
-        "SAP_VERIFY_SSL": "${verify_ssl_value}"
+        "SAP_VERIFY_SSL": "${verify_ssl_value}",
+        "SAP_EXPORT_DIR": "${export_dir}",
+        "SAP_STATE_DIR": "${state_dir}"
       }
     }
   }
