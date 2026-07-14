@@ -1,2 +1,5 @@
 # Per-machine generated artifacts
 resources/java-environment-check.result.md
+
+# Test initialization output (contains machine-specific absolute paths)
+test-init-skills/
