@@ -23,7 +23,6 @@
 - `resources/copyright.txt`：版权信息
 - `LICENSE`：Apache 2.0 许可证
 - `resources/java-environment-check.md`：Java 环境检查说明
-- `java-environment-check.result.md`：Java 检测结果
 - `sap-abap-mcp-init/`：初始化产物目录，保存 skill、脚本、说明书和版权信息
 - `sap-abap-mcp-lib/`：目标目录中生成的纯运行库目录
 

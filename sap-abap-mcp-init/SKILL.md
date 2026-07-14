@@ -64,7 +64,7 @@ description: Initialize a target directory with sap-abap-mcp base resources, ver
 - 目标目录里是否出现 `sap-abap-mcp-lib`
 - `sap-abap-mcp-lib/mcp/current-mode.json` 是否记录了当前模式
 - `sap-abap-mcp-lib/runtime/abap-adt-mcp.jar` 是否已自动复制到位
-- 仓库内 `sap-abap-mcp-init/resources/java-environment-check.result.md` 是否存在
+- 目标目录里是否存在 `java-environment-check.result.md`
 - 是否存在版本说明和 HTML 说明书
 - 是否存在 `LICENSE` 文件
 - `mcp.json` 的 `command` 和 `args` 是否指向正确的 JAR

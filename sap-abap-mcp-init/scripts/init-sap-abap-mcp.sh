@@ -27,7 +27,7 @@ EOF
 }
 
 check_java_environment() {
-  local report_file="${ROOT_DIR}/resources/java-environment-check.result.md"
+  local report_file="${TARGET_DIR}/java-environment-check.result.md"
   local java_version="not found"
   local javac_version="not found"
   local java_home_value="${JAVA_HOME:-unset}"
@@ -110,6 +110,16 @@ discover_built_jar() {
   exit 1
 }
 
+resolve_java_command() {
+  if [[ -n "${JAVA_HOME:-}" ]] && [[ -x "${JAVA_HOME}/bin/java" ]]; then
+    echo "${JAVA_HOME}/bin/java"
+  elif command -v java >/dev/null 2>&1; then
+    command -v java
+  else
+    echo "java"
+  fi
+}
+
 populate_runtime_assets() {
   local built_jar
   built_jar="$(discover_built_jar)"
@@ -128,6 +138,8 @@ populate_runtime_assets() {
 build_mcp_json() {
   local jar_path="${LIB_DIR}/runtime/abap-adt-mcp.jar"
   local jco_path="${LIB_DIR}/runtime/jco"
+  local java_cmd
+  java_cmd="$(resolve_java_command)"
   local base_url_value="https://your-sap-host:44300"
   local auth_mode_value="basic"
   local client_value="100"
@@ -141,7 +153,7 @@ build_mcp_json() {
   "mcpServers": {
     "sap-abap-mcp": {
       "type": "stdio",
-      "command": "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "command": "${java_cmd}",
       "args": [
         "-Djava.library.path=${jco_path}",
         "-jar",
@@ -169,7 +181,7 @@ EOF
   "mcpServers": {
     "sap-abap-mcp": {
       "type": "stdio",
-      "command": "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "command": "${java_cmd}",
       "args": [
         "-jar",
         "${jar_path}",
