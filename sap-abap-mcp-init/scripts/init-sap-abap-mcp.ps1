@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Initialize a target directory with sap-abap-mcp runtime assets.
 .DESCRIPTION
