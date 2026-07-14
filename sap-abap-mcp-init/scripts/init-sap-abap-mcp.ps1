@@ -198,10 +198,8 @@ function Build-McpJson {
   $jarPath = Join-Path $LibDir "runtime/abap-adt-mcp.jar"
   $jcoPath = Join-Path $LibDir "runtime/jco"
   $javaCmd = Resolve-JavaCommand
-  $pathSep = if ($OS -eq "windows") { ";" } else { ":" }
 
-  if ($Mode -eq "rfc") {
-    $json = @"
+  $rfcJson = @"
 {
   "mcpServers": {
     "sap-abap-mcp": {
@@ -228,8 +226,8 @@ function Build-McpJson {
   }
 }
 "@
-  } else {
-    $json = @"
+
+  $adtJson = @"
 {
   "mcpServers": {
     "sap-abap-mcp": {
@@ -255,7 +253,8 @@ function Build-McpJson {
   }
 }
 "@
-  }
+
+  if ($Mode -eq "rfc") { $json = $rfcJson } else { $json = $adtJson }
   Set-Content -Path (Join-Path $TargetDir ".mcp.json") -Value $json -Encoding UTF8
 }
 
@@ -277,7 +276,17 @@ function Write-ModeManifest {
 function Generate-DocFiles {
   $javaCmd = Resolve-JavaCommand
 
-  # --- README.md ---
+  $adtVerifySteps = @"
+1. `sap_ping` — 检查 ADT 根路径连通性
+2. `sap_get_system_info` — 获取系统信息
+3. `sap_get_sap_version` — 读取 SAP 版本信息
+"@
+  $rfcVerifySteps = @"
+1. `sap_system_info` — 查看系统信息、连通性和登录环境
+2. `sap_call_rfc` — 调用基础 RFC 函数确认通道可用
+"@
+  if ($Mode -eq "adt") { $verifySteps = $adtVerifySteps } else { $verifySteps = $rfcVerifySteps }
+
   $readmeContent = @"
 # SAP ABAP MCP 工作目录
 
@@ -305,22 +314,8 @@ function Generate-DocFiles {
 ## 验证连接
 
 在 MCP Host（如 Claude Code）中执行以下命令确认连接正常：
-"@
-  if ($Mode -eq "adt") {
-    $readmeContent += @"
 
-1. `sap_ping` — 检查 ADT 根路径连通性
-2. `sap_get_system_info` — 获取系统信息
-3. `sap_get_sap_version` — 读取 SAP 版本信息
-"@
-  } else {
-    $readmeContent += @"
-
-1. `sap_system_info` — 查看系统信息、连通性和登录环境
-2. `sap_call_rfc` — 调用基础 RFC 函数确认通道可用
-"@
-  }
-  $readmeContent += @"
+$verifySteps
 
 ## 项目源码
 
@@ -329,16 +324,7 @@ function Generate-DocFiles {
   Set-Content -Path (Join-Path $TargetDir "README.md") -Value $readmeContent -Encoding UTF8
 
   # --- CLAUDE.md ---
-  $claudeContent = @"
-# SAP ABAP MCP 工作空间
-
-此目录已配置 SAP ABAP MCP 工具（模式：**$Mode**）并通过 `.mcp.json` 注册到 Claude Code。
-
-## 可用工具
-
-"@
-  if ($Mode -eq "adt") {
-    $claudeContent += @"
+  $adtTools = @"
 ### 连接与探测
 - `sap_ping` — 检查 ADT 根路径连通性
 - `sap_get_system_info` — 获取系统信息
@@ -379,8 +365,7 @@ function Generate-DocFiles {
 - `sap_preview_update` — 预览源码更新并生成确认令牌
 - `sap_update_and_activate` — 应用已确认的更新并激活对象
 "@
-  } else {
-    $claudeContent += @"
+  $rfcTools = @"
 ### 系统
 - `sap_system_info` — 查看系统信息、连通性和登录环境
 - `sap_switch_system` — 切换默认系统
@@ -395,14 +380,9 @@ function Generate-DocFiles {
 - `sap_get_employee` — 查询员工信息
 - `sap_get_org_units` — 查询组织单元
 "@
-  }
-  $claudeContent += @"
+  if ($Mode -eq "adt") { $tools = $adtTools } else { $tools = $rfcTools }
 
-## 上手建议
-
-"@
-  if ($Mode -eq "adt") {
-    $claudeContent += @"
+  $adtGettingStarted = @"
 ### ADT 模式推荐顺序
 
 1. **连接确认**：先调 `sap_ping` 确认 SAP ADT 根路径可达
@@ -411,8 +391,7 @@ function Generate-DocFiles {
 4. **读取源码**：用 `sap_get_source` 或 `sap_sync_scope` 获取源码
 5. **学习沉淀**：用 `sap_learn_from_object` 将理解沉淀为学习卡片
 "@
-  } else {
-    $claudeContent += @"
+  $rfcGettingStarted = @"
 ### RFC 模式推荐顺序
 
 1. **确认连接**：先调 `sap_system_info` 确认连的是目标系统
@@ -421,8 +400,20 @@ function Generate-DocFiles {
 
 > `sap_ping` 只在 ADT 模式下可用，RFC 模式请使用 `sap_system_info`。
 "@
-  }
-  $claudeContent += @"
+  if ($Mode -eq "adt") { $gettingStarted = $adtGettingStarted } else { $gettingStarted = $rfcGettingStarted }
+
+  $claudeContent = @"
+# SAP ABAP MCP 工作空间
+
+此目录已配置 SAP ABAP MCP 工具（模式：**$Mode**）并通过 `.mcp.json` 注册到 Claude Code。
+
+## 可用工具
+
+$tools
+
+## 上手建议
+
+$gettingStarted
 
 ## 注意事项
 
