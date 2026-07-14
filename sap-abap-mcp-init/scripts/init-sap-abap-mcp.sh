@@ -17,7 +17,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-WORKSPACE_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 detect_os() {
   case "$(uname -s)" in
@@ -101,28 +100,19 @@ copy_if_exists() {
 }
 
 discover_built_jar() {
-  local jar_path
+  local bundled_jar="${ROOT_DIR}/runtime/abap-adt-mcp.jar"
+  if [[ -f "${bundled_jar}" ]]; then
+    echo "${bundled_jar}"
+    return 0
+  fi
+
+  # Fallback: already copied to target from a previous init
   if [[ -f "${LIB_DIR}/runtime/abap-adt-mcp.jar" ]]; then
     echo "${LIB_DIR}/runtime/abap-adt-mcp.jar"
     return 0
   fi
 
-  jar_path="$(find "${WORKSPACE_ROOT}/target" -maxdepth 1 -type f -name 'abap-adt-mcp-*.jar' | sort | tail -n 1 || true)"
-  if [[ -n "${jar_path}" ]]; then
-    echo "${jar_path}"
-    return 0
-  fi
-
-  if command -v mvn >/dev/null 2>&1; then
-    (cd "${WORKSPACE_ROOT}" && mvn -DskipTests package >/dev/null)
-    jar_path="$(find "${WORKSPACE_ROOT}/target" -maxdepth 1 -type f -name 'abap-adt-mcp-*.jar' | sort | tail -n 1 || true)"
-    if [[ -n "${jar_path}" ]]; then
-      echo "${jar_path}"
-      return 0
-    fi
-  fi
-
-  echo "Unable to find a built abap-adt-mcp jar under ${ROOT_DIR}/target. Build the project first." >&2
+  echo "Unable to find abap-adt-mcp.jar at ${bundled_jar}. Rebuild the project and copy the jar into runtime/." >&2
   exit 1
 }
 
@@ -149,7 +139,7 @@ populate_runtime_assets() {
   fi
 
   if [[ "${MODE}" == "rfc" ]]; then
-    copy_if_exists "${WORKSPACE_ROOT}/lib/sapjco3.jar" "${LIB_DIR}/runtime/jco/sapjco3.jar"
+    copy_if_exists "${ROOT_DIR}/runtime/jco/sapjco3.jar" "${LIB_DIR}/runtime/jco/sapjco3.jar"
 
     local jco_lib=""
     case "${OS}" in
@@ -157,7 +147,7 @@ populate_runtime_assets() {
       linux)   jco_lib="libsapjco3.so" ;;
       windows) jco_lib="sapjco3.dll" ;;
     esac
-    copy_if_exists "${WORKSPACE_ROOT}/lib/${jco_lib}" "${LIB_DIR}/runtime/jco/${jco_lib}"
+    copy_if_exists "${ROOT_DIR}/runtime/jco/${jco_lib}" "${LIB_DIR}/runtime/jco/${jco_lib}"
   fi
 }
 

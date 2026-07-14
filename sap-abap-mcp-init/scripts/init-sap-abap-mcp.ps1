@@ -25,7 +25,6 @@ if (-not $ScriptDir) {
   $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 }
 $RootDir = Split-Path -Parent $ScriptDir
-$WorkspaceRoot = Split-Path -Parent $RootDir
 
 # --- OS detection ---
 function Detect-OS {
@@ -159,32 +158,14 @@ function Copy-IfExists {
 
 # --- Jar discovery ---
 function Discover-BuiltJar {
+  $bundledJar = Join-Path $RootDir "runtime/abap-adt-mcp.jar"
+  if (Test-Path $bundledJar) { return $bundledJar }
+
+  # Fallback: already copied to target from a previous init
   $localJar = Join-Path $LibDir "runtime/abap-adt-mcp.jar"
   if (Test-Path $localJar) { return $localJar }
 
-  $targetJars = Get-ChildItem (Join-Path $WorkspaceRoot "target/abap-adt-mcp-*.jar") -ErrorAction SilentlyContinue
-  if ($targetJars) {
-    $latest = $targetJars | Sort-Object LastWriteTime | Select-Object -Last 1
-    return $latest.FullName
-  }
-
-  $mvnCmd = Get-Command "mvn.cmd" -ErrorAction SilentlyContinue
-  if (-not $mvnCmd) { $mvnCmd = Get-Command "mvn" -ErrorAction SilentlyContinue }
-  if ($mvnCmd) {
-    Push-Location $WorkspaceRoot
-    try {
-      & $mvnCmd.Source -DskipTests package
-    } finally {
-      Pop-Location
-    }
-    $targetJars = Get-ChildItem (Join-Path $WorkspaceRoot "target/abap-adt-mcp-*.jar") -ErrorAction SilentlyContinue
-    if ($targetJars) {
-      $latest = $targetJars | Sort-Object LastWriteTime | Select-Object -Last 1
-      return $latest.FullName
-    }
-  }
-
-  throw "Unable to find a built abap-adt-mcp jar under $WorkspaceRoot\target. Build the project first."
+  throw "Unable to find abap-adt-mcp.jar at $bundledJar. Rebuild the project and copy the jar into runtime/."
 }
 
 # --- Runtime assets ---
@@ -196,7 +177,7 @@ function Populate-RuntimeAssets {
   }
 
   if ($Mode -eq "rfc") {
-    Copy-IfExists -Source (Join-Path $WorkspaceRoot "lib/sapjco3.jar") `
+    Copy-IfExists -Source (Join-Path $RootDir "runtime/jco/sapjco3.jar") `
                   -Destination (Join-Path $LibDir "runtime/jco/sapjco3.jar")
 
     $jcoLib = switch ($OS) {
@@ -206,7 +187,7 @@ function Populate-RuntimeAssets {
       default   { $null }
     }
     if ($jcoLib) {
-      Copy-IfExists -Source (Join-Path $WorkspaceRoot "lib/$jcoLib") `
+      Copy-IfExists -Source (Join-Path $RootDir "runtime/jco/$jcoLib") `
                     -Destination (Join-Path $LibDir "runtime/jco/$jcoLib")
     }
   }

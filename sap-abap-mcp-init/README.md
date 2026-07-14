@@ -15,8 +15,10 @@
 ## 目录内容
 
 - `SKILL.md`：初始化 skill 说明
-- `scripts/init-sap-abap-mcp.sh`：把资源初始化到用户指定目录（macOS / Linux / Windows Git Bash）
-- `scripts/init-sap-abap-mcp.ps1`：Windows PowerShell 初始化脚本（Windows 原生环境）
+- `scripts/init-sap-abap-mcp.sh`：bash 初始化脚本（macOS / Linux / Windows Git Bash）
+- `scripts/init-sap-abap-mcp.ps1`：PowerShell 初始化脚本（Windows 原生环境）
+- `scripts/build-runtime.sh`：打包运行时依赖（JAR + JCO 库）到 `runtime/` 目录
+- `runtime/`：运行时依赖（JAR + JCO 库），**打包后才能分发**
 - `resources/sap-abap-mcp-functional-spec-v0.0.1.md`：功能说明书
 - `resources/sap-abap-mcp-functional-spec-v0.0.1.html`：HTML 版说明书
 - `resources/mcp-json/*.example.json`：`mcp.json` 示例
@@ -25,18 +27,52 @@
 - `LICENSE`：Apache 2.0 许可证
 - `resources/java-environment-check.md`：Java 环境检查说明
 - `sap-abap-mcp-init/`：初始化产物目录，保存 skill、脚本、说明书和版权信息
-- `sap-abap-mcp-lib/`：目标目录中生成的纯运行库目录
 
 ## 使用方式
 
-1. 选定一个目标目录，例如 `~/workspaces/test-abap`
-2. 先运行 Java 环境检测脚本，确认 JDK 17 可用
-3. 运行初始化脚本，把基础资源铺到目标目录，并指定 `--mode adt` 或 `--mode rfc`
+1. **先打包运行时**（如果 `runtime/` 目录为空）：执行 `scripts/build-runtime.sh`
+2. 选定一个目标目录，例如 `~/workspaces/test-abap`
+3. 运行初始化脚本，把资源铺到目标目录，并指定 `--mode adt` 或 `--mode rfc`
 4. 目标目录里只会生成 `.mcp.json` 和 `sap-abap-mcp-lib/`
-5. 仓库内的 `sap-abap-mcp-init/` 负责保存说明书、skill、许可证和示例配置
-6. `sap-abap-mcp-lib/` 只负责运行时资产和模式记录
-7. `.mcp.json` 会直接引用 `sap-abap-mcp-lib/runtime/` 下的文件
-8. 在目标目录启动 MCP Host，验证 `sap_get_sap_version` 或 `sap_get_system_info`
+5. 编辑 `.mcp.json` 中的连接信息，在目标目录启动 MCP Host 验证
+
+## 独立分发
+
+`sap-abap-mcp-init/` 可以作为一个**自包含的初始化包**复制到任何机器上直接使用。
+
+### 打包步骤
+
+在源码机器上执行：
+
+```bash
+cd mcp-abap-tools
+bash sap-abap-mcp-init/scripts/build-runtime.sh
+```
+
+这会：
+1. 用 Maven 构建 `abap-adt-mcp.jar`
+2. 把 JAR 复制到 `runtime/abap-adt-mcp.jar`
+3. 把 `sapjco3.jar` 和三平台本机库（`.dylib` / `.so` / `.dll`）复制到 `runtime/jco/`
+
+### 分发
+
+打包完成后，`runtime/` 目录就包含了所有运行时依赖。这时你可以：
+
+- 把整个 `sap-abap-mcp-init/` 压缩为 zip 发给 Windows 用户
+- 复制到离线机器上使用
+- 不需要依赖父目录的 `target/` 和 `lib/`
+
+### Windows 用户使用
+
+```powershell
+# 解压 sap-abap-mcp-init.zip 后，在 PowerShell 中执行：
+.\scripts\init-sap-abap-mcp.ps1 C:\workspaces\test-abap -Mode adt
+```
+
+初始化脚本会自动识别 Windows 环境：
+- 使用 `java.exe` 而非 `java`
+- 只复制 `sapjco3.dll`（不会复制 macOS/Linux 的库）
+- `-Djava.library.path` 使用 `;` 作为分隔符
 
 ## 设计原则
 

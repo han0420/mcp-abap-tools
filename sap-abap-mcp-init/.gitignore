@@ -3,3 +3,7 @@ resources/java-environment-check.result.md
 
 # Test initialization output (contains machine-specific absolute paths)
 test-init-skills/
+
+# Bundled runtime artifacts (JAR + JCO native libraries)
+# Populate by running: scripts/build-runtime.sh
+runtime/
