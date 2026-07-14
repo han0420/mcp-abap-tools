@@ -1,5 +1,4 @@
 ---
-name: sap-abap-mcp-init
 description: "Interactive SAP MCP init: collect config values from user, run init script, update .mcp.json, report what's left."
 ---
 
