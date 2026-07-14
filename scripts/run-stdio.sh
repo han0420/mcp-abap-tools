@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-JAVA17_HOME="${JAVA17_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}"
+# OS-aware default Java home
+OS="$(uname -s)"
+case "${OS}" in
+  Darwin)  DEFAULT_JAVA_HOME="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home" ;;
+  Linux)   DEFAULT_JAVA_HOME="/usr/lib/jvm/java-17-openjdk" ;;
+  MINGW*|MSYS*|CYGWIN*)  DEFAULT_JAVA_HOME="${JAVA_HOME:-}" ;;
+  *)       DEFAULT_JAVA_HOME="" ;;
+esac
+
+JAVA17_HOME="${JAVA17_HOME:-${DEFAULT_JAVA_HOME}}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 JAR_PATH="${JAR_PATH:-}"
 
@@ -14,4 +23,14 @@ if [[ -z "${JAR_PATH}" ]]; then
   exit 1
 fi
 
-exec "$JAVA17_HOME/bin/java" -jar "${JAR_PATH}" --transport=stdio
+# Resolve java binary name per OS
+JAVA_BIN="java"
+case "${OS}" in
+  MINGW*|MSYS*|CYGWIN*)  JAVA_BIN="java.exe" ;;
+esac
+
+if [[ -n "${JAVA17_HOME}" ]] && [[ -x "${JAVA17_HOME}/bin/${JAVA_BIN}" ]]; then
+  exec "${JAVA17_HOME}/bin/${JAVA_BIN}" -jar "${JAR_PATH}" --transport=stdio
+else
+  exec "${JAVA_BIN}" -jar "${JAR_PATH}" --transport=stdio
+fi

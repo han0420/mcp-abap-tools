@@ -51,8 +51,9 @@ description: Initialize a target directory with sap-abap-mcp base resources, ver
 
 ## 推荐使用方式
 
-优先执行 `scripts/init-sap-abap-mcp.sh`，因为它会把资源一次性铺到指定目录，并保留已有配置。
-如果要切换模式，直接再次执行脚本并传入新的 `--mode` 值即可。
+- **macOS / Linux / Windows (Git Bash)**：优先执行 `scripts/init-sap-abap-mcp.sh`，因为它会把资源一次性铺到指定目录，并保留已有配置。
+- **Windows 原生环境**：执行 `scripts/init-sap-abap-mcp.ps1`，用法与 bash 脚本一致。
+- 如果要切换模式，直接再次执行脚本并传入新的 `--mode` 值即可。
 
 ## 初始化后检查点
 

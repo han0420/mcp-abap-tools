@@ -18,6 +18,21 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 WORKSPACE_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+detect_os() {
+  case "$(uname -s)" in
+    Darwin)  echo "macos" ;;
+    Linux)   echo "linux" ;;
+    MINGW*|MSYS*|CYGWIN*)  echo "windows" ;;
+    *)       echo "unknown" ;;
+  esac
+}
+
+OS="$(detect_os)"
+if [[ "${OS}" == "unknown" ]]; then
+  echo "Unsupported OS: $(uname -s). Supported: macOS, Linux, Windows (Git Bash)." >&2
+  exit 1
+fi
 usage() {
   cat <<'EOF'
 Usage: init-sap-abap-mcp.sh <target-dir> [--mode adt|rfc]
@@ -48,6 +63,7 @@ check_java_environment() {
   cat > "${report_file}" <<EOF
 # Java 环境检测结果
 
+- OS: ${OS}
 - java: ${java_status}
 - java_version: ${java_version}
 - javac: ${javac_status}
@@ -111,12 +127,17 @@ discover_built_jar() {
 }
 
 resolve_java_command() {
-  if [[ -n "${JAVA_HOME:-}" ]] && [[ -x "${JAVA_HOME}/bin/java" ]]; then
-    echo "${JAVA_HOME}/bin/java"
-  elif command -v java >/dev/null 2>&1; then
+  local java_bin="java"
+  [[ "${OS}" == "windows" ]] && java_bin="java.exe"
+
+  if [[ -n "${JAVA_HOME:-}" ]] && [[ -x "${JAVA_HOME}/bin/${java_bin}" ]]; then
+    echo "${JAVA_HOME}/bin/${java_bin}"
+  elif command -v "${java_bin}" >/dev/null 2>&1; then
+    command -v "${java_bin}"
+  elif [[ "${OS}" != "windows" ]] && command -v java >/dev/null 2>&1; then
     command -v java
   else
-    echo "java"
+    echo "${java_bin}"
   fi
 }
 
@@ -129,9 +150,14 @@ populate_runtime_assets() {
 
   if [[ "${MODE}" == "rfc" ]]; then
     copy_if_exists "${WORKSPACE_ROOT}/lib/sapjco3.jar" "${LIB_DIR}/runtime/jco/sapjco3.jar"
-    copy_if_exists "${WORKSPACE_ROOT}/lib/libsapjco3.dylib" "${LIB_DIR}/runtime/jco/libsapjco3.dylib"
-    copy_if_exists "${WORKSPACE_ROOT}/lib/libsapjco3.so" "${LIB_DIR}/runtime/jco/libsapjco3.so"
-    copy_if_exists "${WORKSPACE_ROOT}/lib/sapjco3.dll" "${LIB_DIR}/runtime/jco/sapjco3.dll"
+
+    local jco_lib=""
+    case "${OS}" in
+      macos)   jco_lib="libsapjco3.dylib" ;;
+      linux)   jco_lib="libsapjco3.so" ;;
+      windows) jco_lib="sapjco3.dll" ;;
+    esac
+    copy_if_exists "${WORKSPACE_ROOT}/lib/${jco_lib}" "${LIB_DIR}/runtime/jco/${jco_lib}"
   fi
 }
 
@@ -140,6 +166,8 @@ build_mcp_json() {
   local jco_path="${LIB_DIR}/runtime/jco"
   local java_cmd
   java_cmd="$(resolve_java_command)"
+  local path_sep=":"
+  [[ "${OS}" == "windows" ]] && path_sep=";"
   local base_url_value="https://your-sap-host:44300"
   local auth_mode_value="basic"
   local client_value="100"

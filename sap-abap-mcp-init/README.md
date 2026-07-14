@@ -15,7 +15,8 @@
 ## 目录内容
 
 - `SKILL.md`：初始化 skill 说明
-- `scripts/init-sap-abap-mcp.sh`：把资源初始化到用户指定目录
+- `scripts/init-sap-abap-mcp.sh`：把资源初始化到用户指定目录（macOS / Linux / Windows Git Bash）
+- `scripts/init-sap-abap-mcp.ps1`：Windows PowerShell 初始化脚本（Windows 原生环境）
 - `resources/sap-abap-mcp-functional-spec-v0.0.1.md`：功能说明书
 - `resources/sap-abap-mcp-functional-spec-v0.0.1.html`：HTML 版说明书
 - `resources/mcp-json/*.example.json`：`mcp.json` 示例
@@ -43,3 +44,21 @@
 - 示例配置尽量贴近真实启动方式
 - 文档内容保持和代码实现一致
 - 初始化后的目录应当可以直接作为后续开发和接入的起点
+
+## 跨平台支持
+
+初始化脚本会自动检测操作系统，适配 Java 路径和 JCO 本机库。
+
+| 操作系统 | 推荐脚本 | 说明 |
+|---|---|---|
+| macOS | `init-sap-abap-mcp.sh` | 原生 bash，自动适配 Homebrew 或 `JAVA_HOME` JDK 路径 |
+| Linux | `init-sap-abap-mcp.sh` | 原生 bash，自动适配系统 JDK 路径 |
+| Windows | `init-sap-abap-mcp.ps1` | 原生 PowerShell，需在 PowerShell 5+ 或 PowerShell Core 7+ 中执行 |
+| Windows (Git Bash) | `init-sap-abap-mcp.sh` | 通过 MINGW/MSYS 环境自动检测为 Windows 模式 |
+
+### 平台差异
+
+- **Java 命令**：macOS/Linux 使用 `java`，Windows 使用 `java.exe`
+- **路径分隔符**：`-Djava.library.path` 在 Unix 上使用 `:`，Windows 上使用 `;`
+- **JCO 本机库**：macOS 使用 `libsapjco3.dylib`，Linux 使用 `libsapjco3.so`，Windows 使用 `sapjco3.dll`
+- 初始化脚本会自动检测操作系统并只复制对应的本机库
