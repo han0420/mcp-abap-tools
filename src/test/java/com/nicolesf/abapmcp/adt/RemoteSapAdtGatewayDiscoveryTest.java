@@ -63,8 +63,10 @@ class RemoteSapAdtGatewayDiscoveryTest {
                 "SAP_PASSWORD", "secret"
         ));
 
-        var error = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> new RemoteSapAdtGateway(config, transport));
+        var gateway = new RemoteSapAdtGateway(config, transport);
+        var error = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, gateway::ping);
         assertTrue(error.getMessage().contains("TLS handshake failed"));
+        assertEquals(List.of("GET https://sap.example.com/sap/bc/adt/discovery"), transport.requestLog());
     }
 
     private static final class FakeTransport implements SapAdtTransport {

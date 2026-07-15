@@ -1,5 +1,5 @@
 sap-abap-mcp
-Version: 0.0.1
+Version: 0.0.2
 
 Copyright (c) 2026 吴德涵, 汪晓丰, 汪刚
 All rights reserved.

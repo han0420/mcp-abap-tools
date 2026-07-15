@@ -228,6 +228,19 @@ function Populate-RuntimeAssets {
   }
 }
 
+function Copy-PromptExamples {
+  $sourceMd = Join-Path $RootDir "resources/sap-abap-mcp-prompt-examples.md"
+  $destinationMd = Join-Path $TargetDir "sap-abap-mcp-prompt-examples.md"
+  if (Test-Path $sourceMd) {
+    Copy-Item -Path $sourceMd -Destination $destinationMd -Force
+  }
+  $source = Join-Path $RootDir "resources/sap-abap-mcp-prompt-examples-v0.0.1.html"
+  $destination = Join-Path $TargetDir "sap-abap-mcp-prompt-examples.html"
+  if (Test-Path $source) {
+    Copy-Item -Path $source -Destination $destination -Force
+  }
+}
+
 # --- MCP JSON generation ---
 function Build-McpJson {
   $jarPath = Join-Path $LibDir "runtime/abap-adt-mcp.jar"
@@ -275,12 +288,15 @@ function Build-McpJson {
       ],
       "env": {
         "SAP_MCP_MODE": "adt",
+        "SAP_SYSTEM_ID": "HRD",
+        "SAP_HOST": "10.249.22.11",
         "SAP_BASE_URL": "https://your-sap-host:44300",
         "SAP_AUTH_MODE": "basic",
         "SAP_CLIENT": "100",
         "SAP_USER": "YOUR_USER",
         "SAP_PASSWORD": "YOUR_PASSWORD",
         "SAP_VERIFY_SSL": "false",
+        "SAP_LANG": "ZH",
         "SAP_EXPORT_DIR": "$(Join-Path $TargetDir 'sap/sap-code-repository/gm')",
         "SAP_STATE_DIR": "$(Join-Path $TargetDir '.sap-mcp-state')"
       }
@@ -454,7 +470,8 @@ $gettingStarted
 
 1. **请先填写凭证**：`.mcp.json` 中的 `SAP_USER`、`SAP_PASSWORD`、`SAP_CLIENT` 等环境变量需要填入真实值才能使用。
 2. **默认模式 $Mode**：此目录配置为 `$Mode` 模式。如需切换，请重新运行初始化脚本并指定 `-Mode` 参数。
-3. **Java 依赖**：需要 JDK 17 运行此 MCP 服务。
+3. **导出目录**：已预创建 `.mcp.json` 中的 `SAP_EXPORT_DIR` 和 `SAP_STATE_DIR`，后续同步可直接落盘。
+4. **Java 依赖**：需要 JDK 17 运行此 MCP 服务。
 "@
   Set-Content -Path (Join-Path $TargetDir "CLAUDE.md") -Value $claudeContent -Encoding UTF8
 
@@ -475,6 +492,8 @@ $gettingStarted
 - 查询 RFC 数据和业务对象
 
 当你需要操作 SAP 系统时，优先使用此代理。
+
+如果是 ADT 模式，优先使用已预创建的 `SAP_EXPORT_DIR` 做同步落盘。
 "@
   Set-Content -Path (Join-Path $TargetDir "AGENTS.md") -Value $agentsContent -Encoding UTF8
 }
@@ -493,11 +512,14 @@ $null = New-Item -ItemType Directory -Force $TargetDir
 $null = New-Item -ItemType Directory -Force $LibDir
 $null = New-Item -ItemType Directory -Force (Join-Path $LibDir "mcp")
 $null = New-Item -ItemType Directory -Force (Join-Path $LibDir "runtime/jco")
+$null = New-Item -ItemType Directory -Force (Join-Path $TargetDir "sap/sap-code-repository/gm")
+$null = New-Item -ItemType Directory -Force (Join-Path $TargetDir ".sap-mcp-state")
 
 Purge-LegacyLibDocs -LibDir $LibDir
 Purge-LegacyTargetInit -TargetDir $TargetDir
 
 Populate-RuntimeAssets
+Copy-PromptExamples
 Check-JavaEnvironment -TargetDir $TargetDir
 Write-ModeManifest
 Build-McpJson

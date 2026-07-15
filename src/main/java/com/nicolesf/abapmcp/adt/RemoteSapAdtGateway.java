@@ -40,7 +40,7 @@ public class RemoteSapAdtGateway implements SapAdtGateway {
     private final SapAdtTransport transport;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ChangePreviewService changePreviewService = new ChangePreviewService();
-    private final java.net.URI activeBaseUri;
+    private java.net.URI activeBaseUri;
 
     public RemoteSapAdtGateway(SapAdtRuntimeConfig config) {
         this(config, new JdkSapAdtTransport(config));
@@ -49,7 +49,6 @@ public class RemoteSapAdtGateway implements SapAdtGateway {
     RemoteSapAdtGateway(SapAdtRuntimeConfig config, SapAdtTransport transport) {
         this.config = Objects.requireNonNull(config, "config");
         this.transport = Objects.requireNonNull(transport, "transport");
-        this.activeBaseUri = selectActiveBaseUri();
     }
 
     @Override
@@ -65,7 +64,7 @@ public class RemoteSapAdtGateway implements SapAdtGateway {
     @Override
     public String ping() {
         ensureConfigured();
-        var response = send(discoveryRequest(activeBaseUri));
+        var response = send(discoveryRequest(activeBaseUri()));
         return "pong (" + response.statusCode() + ")";
     }
 
@@ -76,26 +75,26 @@ public class RemoteSapAdtGateway implements SapAdtGateway {
                 Connected to SAP ADT:
                   baseUrl: %s
                   authMode: %s
-                """.formatted(activeBaseUri, config.authMode());
+                """.formatted(activeBaseUri(), config.authMode());
     }
 
     @Override
     public String getSystemInfo() {
         ensureConfigured();
-        var response = send(discoveryRequest(activeBaseUri));
+        var response = send(discoveryRequest(activeBaseUri()));
         return """
                 {
                   "baseUrl": "%s",
                   "status": %d,
                   "body": %s
                 }
-                """.formatted(activeBaseUri, response.statusCode(), quoteAsJson(response.body()));
+                """.formatted(activeBaseUri(), response.statusCode(), quoteAsJson(response.body()));
     }
 
     @Override
     public List<SapObjectSummary> searchObjects(String query, int limit) {
         ensureConfigured();
-        var response = send(request("GET", config.searchUri(activeBaseUri, query, limit), null, null));
+        var response = send(request("GET", config.searchUri(activeBaseUri(), query, limit), null, null));
         return parseSearchResults(response.body(), limit);
     }
 
@@ -103,11 +102,11 @@ public class RemoteSapAdtGateway implements SapAdtGateway {
     public List<PackageObjectSummary> listPackageObjects(String packageName) {
         ensureConfigured();
         try {
-            var response = send(request("GET", config.packageContentsUri(activeBaseUri, packageName), null, null));
+            var response = send(request("GET", config.packageContentsUri(activeBaseUri(), packageName), null, null));
             return parsePackageObjects(response.body());
         } catch (IllegalStateException ex) {
             var fallback = send(request("GET",
-                    activeBaseUri.resolve("/sap/bc/adt/packages/" + packageName + "/objectstructure"),
+                    activeBaseUri().resolve("/sap/bc/adt/packages/" + packageName + "/objectstructure"),
                     null,
                     null));
             return parsePackageObjects(fallback.body());
@@ -127,7 +126,7 @@ public class RemoteSapAdtGateway implements SapAdtGateway {
     @Override
     public String getSource(String objectType, String objectName, String functionGroup) {
         ensureConfigured();
-        var response = send(request("GET", config.sourceUri(activeBaseUri, objectType, objectName, functionGroup), null, null));
+        var response = send(request("GET", config.sourceUri(activeBaseUri(), objectType, objectName, functionGroup), null, null));
         return extractPayload(response.body()).orElse(response.body()).trim();
     }
 
@@ -144,14 +143,14 @@ public class RemoteSapAdtGateway implements SapAdtGateway {
     @Override
     public SapObjectSummary getMetadata(String objectType, String objectName, String functionGroup) {
         ensureConfigured();
-        var response = send(request("GET", config.metadataUri(activeBaseUri, objectType, objectName, functionGroup), null, null));
+        var response = send(request("GET", config.metadataUri(activeBaseUri(), objectType, objectName, functionGroup), null, null));
         return parseMetadata(response.body(), objectName);
     }
 
     @Override
     public List<SapObjectSummary> whereUsed(String objectType, String objectName) {
         ensureConfigured();
-        var uri = config.whereUsedUri(activeBaseUri, objectType, objectName);
+        var uri = config.whereUsedUri(activeBaseUri(), objectType, objectName);
         var response = send(request("GET", uri, null, null));
         return parseSearchResults(response.body(), 50);
     }
@@ -168,14 +167,14 @@ public class RemoteSapAdtGateway implements SapAdtGateway {
         ensureConfigured();
         var currentSource = getSource(objectName);
         var preview = changePreviewService.preview(currentSource, newSource);
-        sendWithCsrf("PUT", config.sourceUri(activeBaseUri, objectName), "text/plain; charset=utf-8", newSource);
+        sendWithCsrf("PUT", config.sourceUri(activeBaseUri(), objectName), "text/plain; charset=utf-8", newSource);
 
         var activationPayload = """
                 {
                   "objectName": "%s"
                 }
                 """.formatted(objectName);
-        var activationResponse = sendWithCsrf("POST", config.activationUri(activeBaseUri), "application/json; charset=utf-8", activationPayload);
+        var activationResponse = sendWithCsrf("POST", config.activationUri(activeBaseUri()), "application/json; charset=utf-8", activationPayload);
 
         return new UpdateResult(activationResponse.statusCode() >= 200 && activationResponse.statusCode() < 300, newSource, preview.diff());
     }
@@ -561,6 +560,13 @@ public class RemoteSapAdtGateway implements SapAdtGateway {
                 Last error: %s
 
                 """.stripIndent().formatted(lastFailure == null ? "unknown" : lastFailure.getMessage()) + initializationGuide());
+    }
+
+    private java.net.URI activeBaseUri() {
+        if (activeBaseUri == null) {
+            activeBaseUri = selectActiveBaseUri();
+        }
+        return activeBaseUri;
     }
 
     private String quoteAsJson(String value) {

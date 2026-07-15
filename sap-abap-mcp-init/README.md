@@ -2,12 +2,12 @@
 
 这个目录就是 `sap-abap-mcp` 的交付产物。你可以把它单独下载下来，当作初始化包使用，目标是让使用者在指定目录里快速得到一套可用的基础资源：
 
-- 版本说明：`0.0.1`
+- 版本说明：`0.0.2`
 - 许可证：`Apache License 2.0`
 - 功能说明书：Markdown + HTML 双版本
 - `mcp.json` 配置示例：ADT / RFC 两种模式
 - 版权信息：吴德涵、汪晓丰、汪刚
-- 初始化脚本：可自动生成目标目录的 `.mcp.json` 和 `sap-abap-mcp-lib`，并支持 adt / rfc 模式切换
+- 初始化脚本：可自动生成目标目录的 `.mcp.json` 和 `sap-abap-mcp-lib`，预创建 `SAP_EXPORT_DIR` / `SAP_STATE_DIR`，并支持 adt / rfc 模式切换
 - 初始化 skill：引导使用者完成目录准备和配置落地
 - Java 环境检测：确认 17 版运行时、`JAVA_HOME` 和 `javac`
 - 来源说明：感谢提供 Python 版本源码与使用思路，Java 版基于该知识底座实现
@@ -19,8 +19,10 @@
 - `scripts/init-sap-abap-mcp.ps1`：PowerShell 初始化脚本（Windows 原生环境）
 - `scripts/build-runtime.sh`：打包运行时依赖（JAR + JCO 库）到 `runtime/` 目录
 - `runtime/`：运行时依赖（JAR + JCO 库），**打包后才能分发**
-- `resources/sap-abap-mcp-functional-spec-v0.0.1.md`：功能说明书
-- `resources/sap-abap-mcp-functional-spec-v0.0.1.html`：HTML 版说明书
+- `resources/sap-abap-mcp-functional-spec-v0.0.2.md`：功能说明书
+- `resources/sap-abap-mcp-functional-spec-v0.0.2.html`：HTML 版说明书
+- `resources/sap-abap-mcp-prompt-examples.md`：给 AI 用的提示词示例
+- `resources/sap-abap-mcp-prompt-examples-v0.0.1.html`：Claude Code / AGENTS 提示词示例页
 - `resources/mcp-json/*.example.json`：`mcp.json` 示例
 - `resources/version.json`：版本信息
 - `resources/copyright.txt`：版权信息
@@ -33,7 +35,7 @@
 1. **先打包运行时**（如果 `runtime/` 目录为空）：执行 `scripts/build-runtime.sh`
 2. 选定一个目标目录，例如 `~/workspaces/test-abap`
 3. 运行初始化脚本，把资源铺到目标目录，并指定 `--mode adt` 或 `--mode rfc`
-4. 目标目录里只会生成 `.mcp.json` 和 `sap-abap-mcp-lib/`
+4. 目标目录里会生成 `.mcp.json`、`sap-abap-mcp-lib/`，并预创建 `SAP_EXPORT_DIR` 和 `SAP_STATE_DIR`
 5. 编辑 `.mcp.json` 中的连接信息，在目标目录启动 MCP Host 验证
 
 ## 独立分发
@@ -80,6 +82,7 @@ bash sap-abap-mcp-init/scripts/build-runtime.sh
 - 示例配置尽量贴近真实启动方式
 - 文档内容保持和代码实现一致
 - 初始化后的目录应当可以直接作为后续开发和接入的起点
+- 示例页应该和初始化产物一起分发，方便 Claude Code 直接照着写提示词
 
 ## 跨平台支持
 

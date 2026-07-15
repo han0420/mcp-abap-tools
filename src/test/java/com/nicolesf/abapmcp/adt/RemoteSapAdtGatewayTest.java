@@ -32,6 +32,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RemoteSapAdtGatewayTest {
 
     @Test
+    void constructorDoesNotProbeSapUntilFirstCall() {
+        var transport = new FakeTransport();
+        transport.enqueue("GET /sap/bc/adt/discovery", new SapAdtResponse(200, "", Map.of()));
+        transport.enqueue("GET /sap/bc/adt/discovery", new SapAdtResponse(200, "", Map.of()));
+
+        var config = SapAdtRuntimeConfig.fromEnvironment(Map.of(
+                "SAP_BASE_URL", "https://sap.example.com",
+                "SAP_AUTH_MODE", "basic",
+                "SAP_USER", "DEVELOPER",
+                "SAP_PASSWORD", "secret"
+        ));
+
+        var gateway = new RemoteSapAdtGateway(config, transport);
+
+        assertTrue(transport.requestLog().isEmpty());
+        assertEquals("pong (200)", gateway.ping());
+        assertEquals(List.of("GET /sap/bc/adt/discovery", "GET /sap/bc/adt/discovery"), transport.requestLog());
+    }
+
+    @Test
     void searchObjectsParsesRemoteJsonResults() {
         var transport = new FakeTransport();
         transport.enqueue("GET /sap/bc/adt/discovery", new SapAdtResponse(200, "", Map.of()));

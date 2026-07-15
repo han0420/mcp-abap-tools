@@ -173,6 +173,11 @@ populate_runtime_assets() {
   fi
 }
 
+copy_prompt_examples() {
+  copy_if_exists "${ROOT_DIR}/resources/sap-abap-mcp-prompt-examples.md" "${TARGET_DIR}/sap-abap-mcp-prompt-examples.md"
+  copy_if_exists "${ROOT_DIR}/resources/sap-abap-mcp-prompt-examples-v0.0.1.html" "${TARGET_DIR}/sap-abap-mcp-prompt-examples.html"
+}
+
 build_mcp_json() {
   local jar_path="${LIB_DIR}/runtime/abap-adt-mcp.jar"
   local jco_path="${LIB_DIR}/runtime/jco"
@@ -231,12 +236,15 @@ EOF
       ],
       "env": {
         "SAP_MCP_MODE": "adt",
+        "SAP_SYSTEM_ID": "HRD",
+        "SAP_HOST": "10.249.22.11",
         "SAP_BASE_URL": "${base_url_value}",
         "SAP_AUTH_MODE": "${auth_mode_value}",
         "SAP_CLIENT": "${client_value}",
         "SAP_USER": "${user_value}",
         "SAP_PASSWORD": "${password_value}",
         "SAP_VERIFY_SSL": "${verify_ssl_value}",
+        "SAP_LANG": "ZH",
         "SAP_EXPORT_DIR": "${export_dir}",
         "SAP_STATE_DIR": "${state_dir}"
       }
@@ -398,7 +406,8 @@ fi)
 
 1. **请先填写凭证**：\`.mcp.json\` 中的 \`SAP_USER\`、\`SAP_PASSWORD\`、\`SAP_CLIENT\` 等环境变量需要填入真实值才能使用。
 2. **默认模式 ${MODE}**：此目录配置为 \`${MODE}\` 模式。如需切换，请重新运行初始化脚本并指定 \`--mode\` 参数。
-3. **Java 依赖**：需要 JDK 17 运行此 MCP 服务。
+3. **导出目录**：已预创建 `.mcp.json` 中的 `SAP_EXPORT_DIR` 和 `SAP_STATE_DIR`，后续同步可直接落盘。
+4. **Java 依赖**：需要 JDK 17 运行此 MCP 服务。
 CLAUDEEOF
 
   # --- AGENTS.md ---
@@ -418,6 +427,8 @@ CLAUDEEOF
 - 查询 RFC 数据和业务对象
 
 当你需要操作 SAP 系统时，优先使用此代理。
+
+如果是 ADT 模式，优先使用已预创建的 `SAP_EXPORT_DIR` 做同步落盘。
 AGENTSEOF
 }
 
@@ -460,11 +471,14 @@ LIB_DIR="${TARGET_DIR}/sap-abap-mcp-lib"
 mkdir -p "${LIB_DIR}"
 mkdir -p "${LIB_DIR}/mcp"
 mkdir -p "${LIB_DIR}/runtime/jco"
+mkdir -p "${TARGET_DIR}/sap/sap-code-repository/gm"
+mkdir -p "${TARGET_DIR}/.sap-mcp-state"
 
 purge_legacy_lib_docs
 purge_legacy_target_init
 
 populate_runtime_assets
+copy_prompt_examples
 
 check_java_environment
 write_mode_manifest

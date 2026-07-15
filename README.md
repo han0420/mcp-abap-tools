@@ -5,7 +5,7 @@
 - ADT 模式：通过 HTTP 访问 SAP ADT，适合源码浏览、对象搜索、同步、学习与回滚
 - RFC 模式：通过 Java + SAP JCo 直连 SAP，适合 RFC 调用、表读取和系统信息查询
 
-当前版本是 `0.0.1`，版权归属为吴德涵、汪晓丰、汪刚。
+当前版本是 `0.0.2`，版权归属为吴德涵、汪晓丰、汪刚。
 
 本项目采用 `Apache License 2.0`，许可证全文见 [`LICENSE`](LICENSE)。
 
@@ -19,7 +19,7 @@
 如果你只是想拿到一套可直接分发的初始化包，就直接下载或打包 `sap-abap-mcp-init/`。  
 如果你要改实现、调试工具或重新编译，就看仓库根目录的源码。
 
-`sap-abap-mcp-init/` 已经整理成面向交付的目录。它保存说明书、脚本、示例和版权信息；目标目录才是运行时产物，初始化后只会生成 `.mcp.json` 和 `sap-abap-mcp-lib/`。
+`sap-abap-mcp-init/` 已经整理成面向交付的目录。它保存说明书、脚本、示例和版权信息；目标目录才是运行时产物，初始化后会生成 `.mcp.json` 和 `sap-abap-mcp-lib/`，并预创建 `SAP_EXPORT_DIR`、`SAP_STATE_DIR`。
 
 默认模式是 `adt`。如果你在 `.mcp.json` 里切换到 `rfc`，服务就会改走 RFC 连接。
 
@@ -33,7 +33,7 @@
 
 ## 一句话快速开始
 
-先把 `sap-abap-mcp-init/` 当作初始化包下载到本机，然后选一个你真正想运行 MCP 的目标目录执行初始化脚本。脚本会在目标目录里生成可直接使用的 `.mcp.json` 和 `sap-abap-mcp-lib/`。
+先把 `sap-abap-mcp-init/` 当作初始化包下载到本机，然后选一个你真正想运行 MCP 的目标目录执行初始化脚本。脚本会在目标目录里生成可直接使用的 `.mcp.json` 和 `sap-abap-mcp-lib/`，并预创建 `SAP_EXPORT_DIR`、`SAP_STATE_DIR`。
 
 如果你已经有一个目标目录，比如 `~/workspaces/test-abap`，它最终会读取：
 
@@ -296,7 +296,7 @@ RFC 模式的核心思路是“先确认连的是哪套系统，再逐步扩大�
 - 版本信息和版权信息
 - 初始化脚本和 skill 说明
 - 仓库内的 `sap-abap-mcp-init/` 保存说明书、skill、许可证、示例配置
-- 目标目录只生成 `.mcp.json` 和 `sap-abap-mcp-lib/`
+- 目标目录会生成 `.mcp.json` 和 `sap-abap-mcp-lib/`，并预创建 `SAP_EXPORT_DIR`、`SAP_STATE_DIR`
 - `sap-abap-mcp-lib/` 只放运行库、JCo 和模式记录
 - 生成到目标目录时支持 `--mode adt|rfc` 切换
 

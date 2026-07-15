@@ -65,20 +65,29 @@ description: "Interactive SAP MCP init: collect config values from user, run ini
 用第 3 步收集的值，修改生成的 `.mcp.json`：
 
 - `SAP_CLIENT` → 用户选择的值
-- ADT：`SAP_BASE_URL` → 用户提供的 URL（ADT 模式不需要 SAP_HOST）
+- ADT：`SAP_BASE_URL` → 用户提供的 URL
 - RFC：`SAP_HOST` → 用户提供的主机，`SAP_SYSNR` → 用户提供的系统号
+
+**两个模式都自动写入以下值，不需要询问用户：**
+- `SAP_SYSTEM_ID` → `HRD`
+- `SAP_LANG` → `ZH`
+- `SAP_HOST`（ADT）→ 从 `SAP_BASE_URL` 中提取主机地址，如 `https://10.249.22.11:44300` → `10.249.22.11`
+
+**初始化脚本会同时预创建：**
+- `.mcp.json` 里的 `SAP_EXPORT_DIR`
+- `.mcp.json` 里的 `SAP_STATE_DIR`
 
 ### 第 6 步：告知用户
 
 你说：**"初始化完成。**
 **配置文件：<目标目录>/.mcp.json**
-**已配置：SAP_CLIENT、SAP_BASE_URL（ADT）/ SAP_HOST（RFC）**
+**已配置：SAP_SYSTEM_ID(HRD)、SAP_HOST(自动提取)、SAP_LANG(ZH)、SAP_CLIENT、SAP_BASE_URL(ADT)/SAP_HOST(RFC)**
 **还需手动填写：SAP_USER、SAP_PASSWORD**
 **然后执行 sap_ping（ADT）或 sap_system_info（RFC）验证连接。"**
 
 ## 约定
 
-- 版本 `0.0.1`
+- 版本 `0.0.2`
 - 许可证 `Apache License 2.0`
 - 版权：`吴德涵`、`汪晓丰`、`汪刚`
 - 示例中的密钥和密码只保留占位符

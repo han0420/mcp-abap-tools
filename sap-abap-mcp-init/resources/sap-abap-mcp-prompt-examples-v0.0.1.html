@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SAP ABAP MCP 提示词示例</title>
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --panel: rgba(255, 251, 244, 0.94);
+      --ink: #1f2a33;
+      --muted: #5f6f7d;
+      --accent: #8b4d2f;
+      --accent-2: #295e63;
+      --line: rgba(31, 42, 51, 0.12);
+      --shadow: 0 22px 64px rgba(31, 42, 51, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(139, 77, 47, 0.10), transparent 24%),
+        radial-gradient(circle at top right, rgba(41, 94, 99, 0.08), transparent 26%),
+        linear-gradient(180deg, #faf4ea 0%, var(--bg) 100%);
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.7;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .hero, .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .hero {
+      border-radius: 28px;
+      padding: 32px;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(139, 77, 47, 0.08);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { margin: 0; line-height: 1.2; }
+    h1 {
+      margin-top: 16px;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      max-width: 12ch;
+    }
+    .lede {
+      margin: 16px 0 0;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.6);
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      border-radius: 24px;
+      padding: 22px;
+    }
+    .span-12 { grid-column: 1 / -1; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+    .card h3 {
+      font-size: 1.02rem;
+      color: var(--accent-2);
+      margin-bottom: 8px;
+    }
+    .muted { color: var(--muted); margin-top: 0; }
+    pre {
+      margin: 0;
+      overflow: auto;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: #182026;
+      color: #f7f4ee;
+      font-size: 0.92rem;
+      line-height: 1.58;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.95em;
+    }
+    .callout {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border-left: 4px solid var(--accent-2);
+      background: rgba(41, 94, 99, 0.08);
+      color: var(--muted);
+    }
+    ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+    li + li { margin-top: 8px; }
+    @media (max-width: 860px) {
+      .span-7, .span-5 { grid-column: 1 / -1; }
+      main { padding-inline: 14px; }
+      .hero { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">sap-abap-mcp / prompt examples</div>
+      <h1>给 Claude Code 的提示词示例页</h1>
+      <p class="lede">
+        这页适合放在初始化后的工作目录里，作为 <code>CLAUDE.md</code> 和 <code>AGENTS.md</code> 的正面提示词参考。
+        重点是把“怎么提问”说清楚，尤其是函数组同步、同步后校验、以及函数模块读源码这三个常见坑。
+      </p>
+      <div class="chips">
+        <div class="chip">函数组优先，不混淆函数模块</div>
+        <div class="chip">同步后先看 <code>sap_sync_status</code></div>
+        <div class="chip">函数模块源码走本地 <code>.abap</code> 文件</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card span-7">
+        <h2>同步函数组提示词模板</h2>
+        <p class="muted">适合直接复制给 Claude Code。它会先同步函数组，再用同步状态确认结果。</p>
+        <pre>用 SAP ABAP MCP 工具同步函数组 ZDTDHR_BFG_PY15 到本地，然后分析其中的函数模块 ZFM_DTDHR_PY_RGCB017。
+
+步骤：
+1. 用 sap_sync_function_group 同步函数组 ZDTDHR_BFG_PY15
+2. 用 sap_sync_status 确认同步成功（检查 fileCount 和 written）
+3. 用 sap_get_source 读取函数模块 ZFM_DTDHR_PY_RGCB017
+   注意：如果是函数模块，sap_get_source 可能报 404，因为它更适合 CLASS/PROGRAM。
+   此时改读本地同步后的 .abap 文件
+4. 基于源码给出功能总结：接口参数、核心逻辑、依赖表、一句话用途</pre>
+      </article>
+
+      <article class="card span-5">
+        <h2>为什么这样写</h2>
+        <div class="callout">
+          <strong>最重要的分界线：</strong><code>sap_sync_function_group</code> 吃的是函数组名，不是函数模块名。
+          这个模板把组名和模块名分开写，可以显著减少 Claude Code 的误用。
+        </div>
+        <ul>
+          <li>同步前先确认对象归属，避免组名猜错。</li>
+          <li>同步后先看 <code>written: true</code> 和 <code>fileCount</code>，不要只看执行消息。</li>
+          <li>函数模块源码最好从本地同步目录读，绕开工具层的限制。</li>
+        </ul>
+      </article>
+
+      <article class="card span-12">
+        <h2>正面提示词示例</h2>
+        <div class="grid" style="margin-top: 10px;">
+          <div class="card span-7" style="box-shadow:none; background: rgba(255,255,255,0.5);">
+            <h3>同步 + 复核</h3>
+            <pre>请先同步函数组 ZDTDHR_BFG_PY15，然后用 sap_sync_status 检查是否真的写入本地。
+
+我只接受以下两个条件都满足：
+- written = true
+- fileCount &gt; 0
+
+如果状态不满足，请先说明卡在哪一步，再继续排查。</pre>
+          </div>
+          <div class="card span-5" style="box-shadow:none; background: rgba(255,255,255,0.5);">
+            <h3>函数模块分析</h3>
+            <pre>请分析函数模块 ZFM_DTDHR_PY_RGCB017。
+先同步它所属的函数组，再从本地 .abap 文件阅读源码。
+
+输出请包含：
+1. 接口参数
+2. 核心逻辑
+3. 依赖表
+4. 一句话用途</pre>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
